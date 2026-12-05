@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/content';
+import portrait from '../assets/sean.jpg';
+
+const projects = await getProjects();
+const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product management'];
+---
+<Base>
+  <section class="wrap hero">
+    <figure class="portrait">
+      <Image
+        src={portrait}
+        alt="Sean Song at Lake McDonald, Glacier National Park, at sunset"
+        widths={[440, 560, 840, 960]}
+        quality={90}
+        sizes="(max-width: 720px) 240px, 300px"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>Lake McDonald, Glacier National Park</figcaption>
+    </figure>
+
+    <div class="intro">
+      <h1>Sean Song</h1>
+      <p class="lede">
+        Specializing in computer and chemical engineering, I'm a research lead at the Sustainable
+        Materials Lab at UBC. I'm currently researching selective hydrogen combustion on bismuth
+        silicon oxide catalysts, combining machine learning interatomic potentials (MLIPs) with experimental methods.
+        I'm particularly interested in using AI for:
+      </p>
+      <ul class="summary">
+        <li>Discovering new catalysts for more sustainable reaction pathways</li>
+        <li>Increasing efficiency in large-scale chemical operations</li>
+      </ul>
+      <div class="tags" aria-label="Interests">
+        <span class="tags-label">Interests</span>
+        {interests.map((i) => <span class="tag" data-t={i}>{i}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="projects">
+    <div class="section-head"><h2>Projects</h2></div>
+    <div class="grid">{projects.map((e) => <ProjectCard entry={e} />)}</div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 64px; align-items: center;
+    padding-top: 80px; padding-bottom: 72px;
+  }
+  .portrait { margin: 0; }
+  .portrait img {
+    width: 300px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center;
+    border-radius: var(--radius); border: 1px solid var(--hair);
+  }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .lede { color: var(--ink); font-size: clamp(17px, 1.6vw, 19px); line-height: 1.5; max-width: 64ch; margin: 18px 0 14px; }
+  .summary { list-style: none; padding: 0; margin: 0 0 24px; max-width: 64ch; display: grid; gap: 10px; }
+  .summary li { position: relative; padding-left: 20px; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.5; }
+  .summary li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tags-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 6px; }
+  .tags .tag { font-size: 13px; padding: 3px 12px; }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 48px; }
+    .portrait { display: flex; flex-direction: column; align-items: center; }
+    .portrait img { width: 240px; }
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+</style>

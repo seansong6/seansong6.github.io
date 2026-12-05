@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Decision from '../../components/Decision.astro';
+import DraftBanner from '../../components/DraftBanner.astro';
+import { getPosts } from '../../lib/content';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const date = entry.data.date.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Base title={entry.data.title} description={entry.data.description}>
+  <article class="wrap page">
+    {entry.data.draft && <DraftBanner />}
+    <a href="/blog/" class="back">← Blog</a>
+    <h1>{entry.data.title}</h1>
+    <p class="date num">{date}</p>
+    <div class="prose"><Content components={{ Decision }} /></div>
+  </article>
+</Base>
+<style>
+  .page { padding-top: 40px; max-width: calc(var(--prose) + 48px); }
+  .back { font-size: 14px; color: var(--ink2); display: inline-block; margin-bottom: 20px; }
+  .date { color: var(--muted); font-size: 14px; margin: 12px 0 32px; }
+</style>

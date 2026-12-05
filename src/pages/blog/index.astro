@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+const posts = await getPosts();
+const fmt = (d: Date) => d.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Blog" description="Writing my thoughts out loud. Things I find interesting. No AI, only authentic typos.">
+  <div class="wrap page">
+    <p class="eyebrow">Blog</p>
+    <h1>Writing my thoughts out loud</h1>
+    <p class="lede">Things I find interesting. No AI, only authentic typos. Flawed human writing.</p>
+    <ul class="posts">
+      {posts.map((p) => (
+        <li>
+          <a href={`/blog/${p.id}/`}><h2>{p.data.title}{p.data.draft && <span class="d"> · draft</span>}</h2></a>
+          <p>{p.data.description}</p>
+          <span class="num">{fmt(p.data.date)}</span>
+        </li>
+      ))}
+    </ul>
+    {posts.length === 0 && <p class="muted">First posts are on the way.</p>}
+  </div>
+</Base>
+<style>
+  .page { padding-top: 56px; max-width: calc(var(--prose) + 48px); }
+  .lede { margin-top: 12px; }
+  .posts { list-style: none; padding: 0; margin: 40px 0 0; }
+  .posts li { padding: 22px 0; border-top: 1px solid var(--hair); }
+  .posts h2 { font-size: 20px; color: var(--ink); }
+  .posts p { color: var(--ink2); margin: 6px 0; }
+  .posts span.num { font-size: 13px; color: var(--muted); }
+  .d { color: var(--crit); font-weight: 600; font-size: 14px; }
+  .muted { color: var(--ink2); }
+</style>

@@ -1,0 +1,37 @@
+---
+title: "Surface energetics for rutile oxide catalysts"
+summary: "A pipeline and a 15-model benchmark testing whether ML potentials can replace DFT for surface energetics on rutile oxide catalysts. NSERC summer research, 2026."
+role: "NSERC USRA researcher, Sustainable Materials Lab + UBC Catalysis Lab"
+dates: "May – Aug 2026"
+stack: ["Python", "ASE", "MACE", "fairchem", "SLURM / HPC"]
+tags: ["ML", "Chemistry"]
+links:
+  - { label: "Results page", href: "https://seansong6.github.io/oxideflow-page/" }
+  - { label: "Code (summer version)", href: "https://github.com/seansong6/oxideflow" }
+status: "archived"
+cover: "../../assets/projects/summer-results.png"
+url: "https://seansong6.github.io/oxideflow-page/"
+order: 2
+---
+
+## The question
+
+Propane dehydrogenation turns propane into propene, the building block of polypropylene. When oxygen is in the mix, the catalyst decides how much propene survives instead of burning to CO₂. The lab screens oxide catalysts for this with DFT, which computes surface energies one structure at a time. Each calculation takes hours. Machine learning interatomic potentials (MLIPs) do the same relaxation in seconds, roughly 10,000× faster per structure. The question I was given was whether those models are accurate enough on oxide surfaces to trust, or whether they need fine-tuning on the lab's own data first.
+
+## What I built
+
+A pipeline that takes a bulk oxide crystal and returns relaxed surfaces with oxygen vacancies and adsorbates, using any MLIP. Then a benchmark that scores 15 model checkpoints against five published DFT studies.
+
+## What I found
+
+- **Training data matters more than architecture.** The same EquiformerV2 architecture gives 4.16 eV error on perovskite vacancy energies when trained on OC20, and 0.31 eV when trained on OMat24.
+- **No model wins everywhere.** Rankings change across chemistries, and changing the evaluation metric reorders them again.
+- **3d transition metals are the weak spot.** Across ~1.5M training structures, I traced up to 56% higher error on 3d transition metals to mismatched DFT settings in the training data.
+
+## The decision that shaped it
+
+<Decision title="Build a pipeline, not a one-off study" options={["Run the models on one set of perovskites", "A pipeline for any MLIP on any oxide surface"]} chose="A pipeline for any MLIP on any oxide surface">
+The original ask was to run the models on one set of catalysts. Talking to other researchers in the lab showed that compute wasn't their problem. The setup around each new system was. So the project became a pipeline that runs any model on any oxide surface, and later narrowed again onto a system where experimental data exists to check against.
+</Decision>
+
+The full results, with interactive charts, are on the [results page](https://seansong6.github.io/oxideflow-page/).

@@ -1,0 +1,66 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; text-wrap: balance; line-height: 1.2; }
+h1 { font-size: clamp(32px, 4.2vw, 48px); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 700; }
+p { margin: 0 0 1em; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, canvas:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px;
+}
+img { max-width: 100%; display: block; }
+code { font-family: var(--font-mono); font-size: 0.9em; background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; }
+sub, sup { line-height: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gap); }
+.prose { max-width: var(--prose); }
+.prose h2 { margin: 2em 0 0.6em; }
+.prose h3 { margin: 1.6em 0 0.4em; }
+.prose ul, .prose ol { padding-left: 1.2em; margin: 0 0 1em; }
+.prose li { margin-bottom: 0.3em; }
+.prose table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); margin: 1em 0 1.5em; }
+.prose th, .prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hair); }
+.prose th { color: var(--ink2); font-weight: 600; }
+
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: clamp(17px, 1.7vw, 20px); color: var(--ink2); max-width: 52ch; line-height: 1.5; }
+.section { padding-block: 56px; scroll-margin-top: 60px; border-top: 1px solid var(--hair); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; gap: 16px; }
+
+/* pill buttons, as on the summer page */
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.pill {
+  display: inline-block; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--hair);
+  color: var(--ink); font-weight: 600; font-size: 15px; background: #fff;
+}
+.pill:hover { text-decoration: none; border-color: var(--ink); }
+.pill.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pill.primary:hover { background: #000; }
+.pill[aria-disabled="true"] { color: var(--muted); pointer-events: none; }
+
+.tag {
+  --c: var(--ink2);
+  display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+  color: color-mix(in srgb, var(--c) 78%, black);
+  background: color-mix(in srgb, var(--c) 9%, white);
+  border: 1px solid color-mix(in srgb, var(--c) 28%, white);
+}
+/* one colour per topic, shared by interests and project tags */
+.tag[data-t="ML"], .tag[data-t="Deep learning"] { --c: var(--s1); }
+.tag[data-t="Chemistry"], .tag[data-t="Catalysis"] { --c: var(--s2); }
+.tag[data-t="Sustainability"] { --c: var(--s4); }
+.tag[data-t="Product"], .tag[data-t="Product management"] { --c: var(--crit); }

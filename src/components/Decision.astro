@@ -1,0 +1,39 @@
+---
+/*
+  One design decision, trade-study style. Use inside any .mdx case study:
+
+  <Decision n={1} title="..." options={["A", "B"]} chose="A">
+    Why, in a few sentences. What happened after.
+  </Decision>
+*/
+interface Props {
+  n?: number;
+  title: string;
+  options?: string[];
+  chose?: string;
+}
+const { n, title, options = [], chose } = Astro.props;
+---
+<section class="decision">
+  <header>
+    {n !== undefined && <span class="n num">D{String(n).padStart(2, '0')}</span>}
+    <h3>{title}</h3>
+  </header>
+  {options.length > 0 && (
+    <ul class="options" aria-label="Options considered">
+      {options.map((o) => <li class={o === chose ? 'chosen' : ''}>{o}</li>)}
+    </ul>
+  )}
+  <div class="body"><slot /></div>
+</section>
+
+<style>
+  .decision { border-left: 2px solid var(--hair); padding: 2px 0 2px 20px; margin: 28px 0; }
+  header { display: flex; align-items: baseline; gap: 12px; }
+  .n { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+  h3 { margin: 0 !important; }
+  .options { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px !important; }
+  .options li { font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--hair); color: var(--muted); margin: 0 !important; }
+  .options li.chosen { border: 1px solid var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .body :global(p:last-child) { margin-bottom: 0; }
+</style>

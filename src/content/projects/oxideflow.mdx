@@ -1,0 +1,53 @@
+---
+title: "OxideFlow"
+summary: "A benchmarking and simulation service that tells catalysis researchers which ML potential to trust for their chemistry, and runs it."
+role: "Product manager and developer, leading a 6-person team"
+dates: "Sept 2026 – present"
+stack: ["Python", "ASE", "Next.js", "React", "HPC"]
+tags: ["ML", "Chemistry", "Product"]
+links:
+  - { label: "Live service (coming soon)", href: "" }
+  - { label: "Summer results", href: "https://seansong6.github.io/oxideflow-page/" }
+status: "in-progress"
+cover: "../../assets/projects/oxideflow-workbench.jpg"
+order: 1
+draft: true
+---
+
+{/* DRAFT: written by Claude from SMAL/product/architecture.md and roadmap.md. Sean to edit, and to check with the lab what can be public, before setting draft: false. */}
+
+## The problem
+
+Researchers in computational catalysis now have dozens of ML potentials to choose from. Each one comes with its own environment, its own conventions, and its own blind spots. Picking one, installing it, and checking it against DFT for your own chemistry takes weeks before any real result.
+
+OxideFlow does that part. A researcher picks a reaction pathway, a surface, a model and the conditions. It returns the free energy of each step, the step that limits the reaction, and benchmark numbers that say how far to trust the model on that system.
+
+## Design decisions
+
+<Decision n={1} title="Run folders are the only interface between layers" options={["Shared Python objects", "Files on disk"]} chose="Files on disk">
+Every stage reads and writes a folder on disk: the input structure, the relaxed structure, the trajectory, the rankings. A run looks the same whether it happened on a laptop or a supercomputer. It also meant six people could build their stages in parallel, because each one only had to agree on a file, not on code.
+</Decision>
+
+<Decision n={2} title="Chemistry lives only in the library" options={["Front end computes energies", "Front end only displays"]} chose="Front end only displays">
+The front end calls the library and shows what it writes. It never computes an energy itself. That keeps one source of truth for every number a researcher sees, and lets the interface change without touching the science.
+</Decision>
+
+<Decision n={3} title="Each model runs in its own process" options={["One shared environment", "One isolated subprocess per model"]} chose="One isolated subprocess per model">
+The models we support have conflicting dependencies, so no single environment can hold them all. Running each one in its own subprocess behind one interface let us add 22 models without any of them breaking another.
+</Decision>
+
+<Decision n={4} title="Energies are only compared within one model" options={["Mix models per step", "Same model for every term"]} chose="Same model for every term">
+Every model has its own energy offset, so a free-energy difference is only valid when every term comes from the same model. The code enforces this rather than leaving it to the user to remember.
+</Decision>
+
+<Decision n={5} title="Surfaces are data, not code" options={["A builder per surface", "Recipes in data files"]} chose="Recipes in data files">
+Early on, new surfaces arrived as one-off builder scripts. We moved them to data files with generic options for defects. Adding a surface now means adding a recipe, not reviewing new code.
+</Decision>
+
+<Decision n={6} title="How we decide a model passes" options={["MAE threshold", "Same limiting step and ranking"]} chose="Same limiting step and ranking">
+A researcher cares whether the model picks the same limiting step and ranks intermediates the same way as the reference. So that is the pass rule. Per-step error is reported, but not used as a threshold.
+</Decision>
+
+## Where it is
+
+The first full pathway (CO₂ to methanol on a copper-zinc surface) is the goal for this term. Own DFT data, fine-tuning and the full interface come next term.

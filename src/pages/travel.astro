@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Globe from '../components/Globe.astro';
+---
+<Base title="Travel" description="Countries I've visited, with photos and a one-line impression of each.">
+  <div class="wrap page">
+    <p class="eyebrow">Travel</p>
+    <h1>Where I've been</h1>
+    <p class="lede">The line starts in Calgary, where I'm from, and follows the order I went. Click a country for photos and one sentence on what stayed with me.</p>
+    <div class="g"><Globe /></div>
+  </div>
+</Base>
+<style>
+  .page { padding-top: 56px; }
+  .lede { margin-top: 12px; }
+  .g { margin-top: 36px; }
+</style>

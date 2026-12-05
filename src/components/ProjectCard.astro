@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'projects'>; }
+const { entry } = Astro.props;
+const d = entry.data;
+const statusLabel = { live: 'Live', 'in-progress': 'In progress', archived: 'Archived' }[d.status];
+const external = !!d.url;
+const href = d.url ?? `/projects/${entry.id}/`;
+---
+<a class="card" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+  <div class="thumb">
+    {d.cover
+      ? <Image src={d.cover} alt="" widths={[400, 640, 960]} sizes="(max-width: 720px) 100vw, 560px" />
+      : <div class="blank" />}
+  </div>
+  <div class="body">
+    <div class="meta">
+      <span class="status" data-s={d.status}><i></i>{statusLabel}</span>
+      <span class="dates">{d.dates}</span>
+    </div>
+    <h3>{d.title}{external && <span class="ext" aria-label="(opens site)"> ↗</span>}</h3>
+    <div class="tags">{d.tags.map((t) => <span class="tag" data-t={t}>{t}</span>)}</div>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--hair); border-radius: var(--radius); color: var(--ink); background: #fff;
+    transition: border-color .15s;
+  }
+  .card:hover { text-decoration: none; border-color: var(--ink2); }
+  .thumb { aspect-ratio: 16 / 9; background: var(--bg-soft); border-bottom: 1px solid var(--hair); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+  .card:hover .thumb img { transform: scale(1.02); }
+  .blank { width: 100%; height: 100%; }
+  .body { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--s3); }
+  .status[data-s="live"] i { background: var(--s2); }
+  .status[data-s="archived"] i { background: var(--muted); }
+  h3 { font-size: 18px; }
+  .ext { color: var(--muted); font-weight: 500; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: reduce) { .thumb img { transition: none; } .card:hover .thumb img { transform: none; } }
+</style>
