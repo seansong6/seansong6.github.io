@@ -4,7 +4,7 @@ import '../styles/global.css';
 interface Props { title?: string; description?: string; }
 const {
   title,
-  description = 'Sean Song. Machine learning for chemistry, built with a product mindset. UBC Integrated Engineering.',
+  description = 'Sean Song. UBC Integrated Engineering (chemical and computer). Undergraduate research on catalysts for propane dehydrogenation.',
 } = Astro.props;
 const fullTitle = title ? `${title} · Sean Song` : 'Sean Song';
 const path = Astro.url.pathname;
