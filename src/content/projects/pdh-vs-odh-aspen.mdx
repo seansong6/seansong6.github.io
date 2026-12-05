@@ -1,0 +1,35 @@
+---
+title: "PDH vs ODH: two routes to propylene in Aspen Plus"
+summary: "A process comparison in Aspen Plus of propane dehydrogenation (PDH) and oxidative dehydrogenation (ODH), with the same feed, product and assumptions, so only the reaction route differs."
+role: "Solo project"
+dates: "Nov 2026 – present"
+stack: ["Aspen Plus", "Peng-Robinson"]
+tags: ["Chemistry", "Process"]
+status: "in-progress"
+order: 3
+---
+
+## The question
+
+My thesis is on catalysts for propane dehydrogenation, but a catalyst is only one piece of a plant. This project asks the plant-level question: with the same propane feed and the same polymer-grade propylene out, what do the equipment, energy, yield and CO₂ look like for PDH compared with ODH?
+
+The two routes pull in opposite directions. PDH (C₃H₈ ⇌ C₃H₆ + H₂) is endothermic and limited by equilibrium, so it needs heat at around 600 °C and a cryogenic step to separate the hydrogen. ODH adds oxygen, which makes the reaction exothermic and removes the equilibrium limit, but some of the propylene burns to CO and CO₂, and the plant has to handle water and oxygen.
+
+## The plan
+
+Only the reaction route is allowed to differ. Both flowsheets use the same feed, the same product rate and purity (polymer grade, 99.5%), the same property method and the same utility prices. Then I compare them on:
+
+- propylene yield, per pass and overall
+- energy per tonne of propylene
+- separation duty
+- byproduct value (hydrogen from PDH, water and COx from ODH)
+- CO₂ per tonne
+- equipment list and rough capital cost
+
+I didn't find a published Aspen study that compares propane PDH and ODH on matched assumptions. Commercial PDH is well documented, though, so I'm treating this as a careful comparison, not a first. The closest template is Chen et al. (*Green Chemistry*, 2024), who did the same for ethane ODH.
+
+## Where it stands
+
+**Done:** the front end of the PDH separation. I set up propane, propylene and hydrogen with the Peng-Robinson equation of state, since the components are nonpolar and hydrogen is supercritical at these conditions. Then I flashed a reactor-effluent stream at 15 bar. At −40 °C, about 98% of the hydrogen leaves in the vapor, but about 2 kmol/hr of propane goes with it. Dropping to −60 °C cuts that propane loss to 0.77 kmol/hr. That trade-off is why real PDH plants use a cold box.
+
+**Next:** distillation to split propylene from propane (a shortcut column first, then a rigorous one), then the full PDH loop with reactor, separation and recycle, then the ODH flowsheet on the same basis.
