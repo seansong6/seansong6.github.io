@@ -1,5 +1,5 @@
 ---
-title: "FreeGibbs"
+title: "FreeGibbs Studio"
 summary: "A free web app that runs ML potentials on oxide surfaces and returns adsorption energies, vibrations and the free-energy diagram of a reaction, with no install."
 role: "Product manager and front-end developer"
 dates: "Nov 2026 – present"
@@ -19,7 +19,7 @@ import live from '../../assets/projects/freegibbs-live-relaxation.jpg';
 
 OxideFlow, our lab's toolkit, can screen oxide catalysts with ML potentials. But using it meant a conda setup, a terminal and a supercomputer account. Most of the people who'd want the numbers never got that far.
 
-FreeGibbs is the web front end. You pick a material, a facet, an adsorbate and a model. It builds the slab, places the adsorbate on every distinct site, relaxes each one and ranks them. Then it can run the vibrations and give ΔG at your temperature and pressure. It runs on a free CPU, so anyone with the link can try it.
+FreeGibbs Studio is the web front end. You pick a material, a facet, an adsorbate and a model. It builds the slab, places the adsorbate on every distinct site, relaxes each one and ranks them. Then it can run the vibrations and give ΔG at your temperature and pressure. It runs on a free CPU, so anyone with the link can try it.
 
 ## What it does now
 
@@ -28,7 +28,7 @@ FreeGibbs is the web front end. You pick a material, a facet, an adsorbate and a
 - **Reaction Web:** the CO₂-to-methanol formate route on Cu(211). Each intermediate is relaxed on its own and put on one free-energy diagram against the same gas reservoir.
 - **Every file is yours:** each run downloads as a zip with the structures, trajectories and the gas references it used.
 
-<Image src={live} alt="FreeGibbs live view: a slab with an adsorbate mid-relaxation, step 18 of 6 sites" widths={[480, 800]} sizes="(max-width: 720px) 100vw, 720px" />
+<Image src={live} alt="FreeGibbs Studio live view: a slab with an adsorbate mid-relaxation, step 18 of 6 sites" widths={[480, 800]} sizes="(max-width: 720px) 100vw, 720px" />
 
 ## Design decisions
 
