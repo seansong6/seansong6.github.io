@@ -1,0 +1,53 @@
+---
+title: "FreeGibbs"
+summary: "A free web app that runs ML potentials on oxide surfaces and returns adsorption energies, vibrations and the free-energy diagram of a reaction, with no install."
+role: "Product manager and front-end developer"
+dates: "Nov 2026 – present"
+stack: ["React", "TypeScript", "FastAPI", "Python", "ASE", "Hugging Face Spaces"]
+tags: ["ML", "Chemistry", "Product"]
+links:
+  - { label: "Live site", href: "https://dehydrogenated-freegibbs.hf.space" }
+status: "live"
+cover: "../../assets/projects/freegibbs-reaction-web.jpg"
+order: 2
+---
+
+import { Image } from 'astro:assets';
+import live from '../../assets/projects/freegibbs-live-relaxation.jpg';
+
+## The problem
+
+OxideFlow, our lab's toolkit, can screen oxide catalysts with ML potentials. But using it meant a conda setup, a terminal and a supercomputer account. Most of the people who'd want the numbers never got that far.
+
+FreeGibbs is the web front end. You pick a material, a facet, an adsorbate and a model. It builds the slab, places the adsorbate on every distinct site, relaxes each one and ranks them. Then it can run the vibrations and give ΔG at your temperature and pressure. It runs on a free CPU, so anyone with the link can try it.
+
+## What it does now
+
+- **Workbench:** adsorption and vacancy energies, vibrations (ZPE and entropy) and ΔG of adsorption, from one setup page.
+- **Live view:** while a site relaxes, you watch the atoms move, step by step.
+- **Reaction Web:** the CO₂-to-methanol formate route on Cu(211). Each intermediate is relaxed on its own and put on one free-energy diagram against the same gas reservoir.
+- **Every file is yours:** each run downloads as a zip with the structures, trajectories and the gas references it used.
+
+<Image src={live} alt="FreeGibbs live view: a slab with an adsorbate mid-relaxation, step 18 of 6 sites" widths={[480, 800]} sizes="(max-width: 720px) 100vw, 720px" />
+
+## Design decisions
+
+<Decision n={1} title="Turn the adsorbate, but only when it pays" options={["One pose per site", "Every pose, always", "A setting with a measured default"]} chose="A setting with a measured default">
+One fixed pose per site can miss the real minimum. I ran the same jobs with one pose and with four in-plane turns. In 4 of 5 systems a turned start found a lower energy, by 0.03 to 0.07 eV, and for OH on IrO₂ the best site changed. Turns cost 4× the relaxations, so they're a setting: off, auto (4 turns), or thorough (8 turns, lab only). Jeff on our team wrote the rotation code; the study is what justified putting it in front of users.
+</Decision>
+
+<Decision n={2} title="Show the model's error, not just its answer" options={["Report the number", "Report it next to experiment"]} chose="Report it next to experiment">
+The formate route with Orb-v2 gives an overall ΔG of +0.04 eV. Experiment says +0.41 eV. The page says so and names the cause (the model's gas-phase vibrations). A researcher should know how far to trust a number before they use it.
+</Decision>
+
+<Decision n={3} title="Guests first, accounts later" options={["Google sign-in now", "Anonymous visitors only"]} chose="Anonymous visitors only">
+Each visitor gets a signed, server-issued id, so your runs stay yours without an account. Google sign-in is built, with an allowlist for lab members, but it's off until we need it. Fewer steps before the first result mattered more.
+</Decision>
+
+<Decision n={4} title="Every bug becomes a test" options={["Fix and move on", "Log it with the check that would catch it"]} chose="Log it with the check that would catch it">
+We keep a bug log where each entry ends with the automated check that would have caught it. One example: a propene template had a hydrogen 0.37 Å from its carbon, and the molecule fell apart on relaxation. The library now rejects any atom pair under 0.9 Å when it loads.
+</Decision>
+
+## Where it is
+
+It's live and free. Next: per-gas pressures so the diagram can match published conditions, a more accurate model for the pathway, and a run database the lab can query.
