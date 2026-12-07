@@ -1,11 +1,11 @@
 ---
 /*
-  Travel globe. Orthographic d3-geo projection on a <canvas>; one line starts in Calgary
-  and runs through every country in the order visited (src/data/route.ts). Drag to spin, click a country or its dot to open the panel.
+  Travel globe. Orthographic d3-geo projection on a <canvas>; one dot per country visited.
+  The list beside it follows the order in src/data/route.ts. Drag to spin, click a country or its dot to open the panel.
   `compact` = small teaser for the home page (no panel, clicking goes to /travel/).
 */
 import { getCollection } from 'astro:content';
-import { start, route } from '../data/route';
+import { route } from '../data/route';
 interface Props { compact?: boolean; }
 const { compact = false } = Astro.props;
 
@@ -13,7 +13,7 @@ const trips = (await getCollection('travel'))
   .map((e) => ({ slug: e.id, ...e.data }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
-// ordered stops; an unknown country name fails the build instead of silently dropping a leg
+// ordered stops; an unknown country name fails the build instead of silently dropping one
 const stops = route.map((r, i) => {
   const t = trips.find((x) => x.slug === r.country);
   if (!t) throw new Error(`route.ts stop ${i + 1}: no src/content/travel/${r.country}.md`);
@@ -30,8 +30,8 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
   {!compact && (
     <aside class="panel" aria-live="polite">
       <div class="empty">
-        <p class="eyebrow">{trips.length} countries · {stops.length} stops</p>
-        <p class="muted">Pick a country on the globe, or a stop below.</p>
+        <p class="eyebrow">{trips.length} countries</p>
+        <p class="muted">Pick a country on the globe or in the list below.</p>
       </div>
       <div class="detail" hidden>
         <p class="eyebrow year"></p>
@@ -40,18 +40,17 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
         <div class="photos"></div>
       </div>
       <ol class="list">
-        <li class="home"><span class="n">·</span>{start.name}</li>
         {stops.map((st) => (
           <li><button type="button" data-slug={st.slug}><span class="n num">{st.n}</span>{st.name}{st.when && <span class="when">{st.when}</span>}</button></li>
         ))}
         {unrouted.map((t) => (
-          <li><button type="button" data-slug={t.slug}><span class="n">–</span>{t.name}<span class="when">not in route</span></button></li>
+          <li><button type="button" data-slug={t.slug}><span class="n">–</span>{t.name}</button></li>
         ))}
       </ol>
     </aside>
   )}
 
-  <script type="application/json" class="trips" set:html={JSON.stringify({ trips, stops, start })} />
+  <script type="application/json" class="trips" set:html={JSON.stringify({ trips, stops })} />
 </div>
 
 <script>
@@ -74,8 +73,6 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
     const data = JSON.parse(root.querySelector('.trips')!.textContent || '{}');
     const trips: Trip[] = data.trips;
     const stops: { n: number; slug: string; when: string; lat: number; lon: number }[] = data.stops;
-    const HOME: [number, number] = [data.start.lon, data.start.lat];
-    const pts: [number, number][] = [HOME, ...stops.map((s) => [s.lon, s.lat] as [number, number])];
     const visitedIds = new Set(trips.map((t) => t.id));
     const canvas = root.querySelector('canvas')!;
     const ctx = canvas.getContext('2d')!;
@@ -83,7 +80,7 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
     const path = geoPath(projection, ctx);
     const graticule = geoGraticule10();
 
-    // start centred between home and the trips
+    // start centred over North America and Europe
     let rotate: [number, number] = [-20, -25];
     projection.rotate([rotate[0], rotate[1], 0]);
     let selected: Trip | null = null;
@@ -137,19 +134,6 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.5; ctx.stroke();
       }
 
-      // the route: one great-circle leg per consecutive pair of stops, in order
-      ctx.setLineDash([3, 3]);
-      for (let i = 1; i < pts.length; i++) {
-        const into = selected && stops[i - 1].slug === selected.slug;
-        const outOf = selected && i >= 2 && stops[i - 2].slug === selected.slug;
-        ctx.beginPath();
-        path({ type: 'LineString', coordinates: [pts[i - 1], pts[i]] } as any);
-        ctx.strokeStyle = into || outOf ? c('--crit') : 'rgba(217,119,6,0.55)';
-        ctx.lineWidth = into || outOf ? 1.8 : 1;
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
       // dots (only on the visible hemisphere)
       const center = projection.invert!([size / 2, size / 2])!;
       const dot = (lonlat: [number, number], r: number, fill: string) => {
@@ -160,7 +144,6 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
       };
       for (const t of trips) dot([t.lon, t.lat], t === selected ? 5 : 3.5, c('--crit'));
-      dot(HOME, 4.5, c('--accent'));
     }
 
     // panel
@@ -298,14 +281,13 @@ const unrouted = trips.filter((t) => !stops.some((s) => s.slug === t.slug));
   .photos :global(img) { border-radius: 4px; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
   .photos :global(p) { grid-column: 1 / -1; color: var(--muted); }
   /* route as a numbered timeline */
-  .list { list-style: none; padding: 14px 0 0; margin: 16px 0 0; border-top: 1px solid var(--hair); display: grid; gap: 2px; }
+  .list { list-style: none; padding: 14px 0 0; margin: 16px 0 0; border-top: 1px solid var(--hair); display: grid; gap: 2px; max-height: 360px; overflow-y: auto; }
   .list li { position: relative; }
-  .list .home, .list button {
+  .list button {
     display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left;
     font: inherit; font-size: 14px; font-weight: 600; color: var(--ink2);
     padding: 5px 8px; border-radius: 4px; border: 0; background: none;
   }
-  .list .home { color: var(--accent-ink); }
   .list button { cursor: pointer; }
   .list button:hover, .list button.on { background: var(--bg-soft); color: var(--ink); }
   .list .n { width: 16px; flex: none; color: var(--muted); font-size: 12px; text-align: right; }

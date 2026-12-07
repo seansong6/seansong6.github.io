@@ -8,12 +8,13 @@ tags: ["ML", "Chemistry", "Product"]
 links:
   - { label: "Live site", href: "https://dehydrogenated-freegibbs.hf.space" }
 status: "live"
-cover: "../../assets/projects/freegibbs-energy-diagram.png"
+cover: "../../assets/projects/freegibbs-reaction-web.webp"
 order: 2
 ---
 
 import { Image } from 'astro:assets';
 import live from '../../assets/projects/freegibbs-live-relaxation.jpg';
+import workbench from '../../assets/projects/freegibbs-workbench.webp';
 
 ## The problem
 
@@ -27,6 +28,8 @@ FreeGibbs Studio is the web front end. You pick a material, a facet, an adsorbat
 - **Live view:** while a site relaxes, you watch the atoms move, step by step.
 - **Reaction Web:** the CO₂-to-methanol formate route on Cu(211). Each intermediate is relaxed on its own and put on one free-energy diagram against the same gas reservoir.
 - **Every file is yours:** each run downloads as a zip with the structures, trajectories and the gas references it used.
+
+<Image src={workbench} alt="FreeGibbs Studio Workbench: H on the Ti5c site of rutile TiO2(110), set up for an adsorption-energy run with Orb-v2" widths={[800, 1400]} sizes="(max-width: 720px) 100vw, 720px" />
 
 <Image src={live} alt="FreeGibbs Studio live view: a slab with an adsorbate mid-relaxation, step 18 of 6 sites" widths={[480, 800]} sizes="(max-width: 720px) 100vw, 720px" />
 
