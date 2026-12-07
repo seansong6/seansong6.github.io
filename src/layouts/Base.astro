@@ -8,10 +8,11 @@ const {
 } = Astro.props;
 const fullTitle = title ? `${title} · Sean Song` : 'Sean Song';
 const path = Astro.url.pathname;
+// Blog and Travel are switched off for now: their pages are src/pages/_blog/ and src/pages/_travel.astro
+// (a leading _ keeps Astro from building them). Rename them back and re-add the links here to bring them back.
 const nav = [
-  { href: '/#projects', label: 'Projects' },
-  { href: '/blog/', label: 'Blog' },
-  { href: '/travel/', label: 'Travel' },
+  { href: '/', label: 'About' },
+  { href: '/projects/', label: 'Projects' },
 ];
 ---
 <!doctype html>
@@ -40,7 +41,7 @@ const nav = [
         </a>
         <nav aria-label="Main">
           {nav.map((n) => (
-            <a href={n.href} aria-current={!n.href.startsWith('/#') && path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+            <a href={n.href} aria-current={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'page' : undefined}>{n.label}</a>
           ))}
           <a href="/resume.pdf" class="pill resume">Resume</a>
         </nav>

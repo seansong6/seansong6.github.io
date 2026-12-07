@@ -1,11 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getProjects } from '../lib/content';
 import portrait from '../assets/sean.jpg';
 
-const projects = await getProjects();
 const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product management'];
 ---
 <Base>
@@ -45,10 +42,6 @@ const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product mana
     </div>
   </section>
 
-  <section class="wrap section" id="projects">
-    <div class="section-head"><h2>Projects</h2></div>
-    <div class="grid">{projects.map((e) => <ProjectCard entry={e} />)}</div>
-  </section>
 </Base>
 
 <style>
@@ -74,5 +67,4 @@ const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product mana
     .portrait { display: flex; flex-direction: column; align-items: center; }
     .portrait img { width: 240px; }
   }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
 </style>
