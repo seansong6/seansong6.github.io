@@ -1,0 +1,81 @@
+---
+title: "Selective hydrogen combustion on bismuth silicates"
+summary: "My bachelor's thesis: which bismuth silicate phase burns hydrogen selectively and stays stable, tested with redox-cycling experiments and ML potentials benchmarked against DFT."
+role: "Bachelor's thesis (CHBE 491), Sustainable Materials Lab + UBC Catalysis Lab"
+dates: "Sept 2026 – Apr 2027"
+stack: ["Fixed-bed reactor", "XRD", "Python", "ASE", "eSEN / SevenNet / UMA", "SLURM / HPC"]
+tags: ["Chemistry", "ML", "Research"]
+status: "in-progress"
+cover: "../../assets/projects/thesis-xrd-calcination.png"
+order: 0
+---
+
+import { Image } from 'astro:assets';
+import xrd from '../../assets/projects/thesis-xrd-calcination.png';
+import conversion from '../../assets/projects/thesis-h2-conversion-cycles.png';
+import tube from '../../assets/projects/thesis-bi-loss-tube.jpg';
+
+*In progress. Supervisors: Dr. Chester Upham and Dr. Karthik Akkiraju. Synthesis, XRD, reactor data and photos: Marcus Zhong. The computation is mine.*
+
+## The question
+
+Propane dehydrogenation (PDH) turns propane into propylene and hydrogen. It's endothermic and capped by equilibrium, so each pass only converts part of the propane. A selective hydrogen combustion (SHC) catalyst sits alongside the PDH catalyst and burns the hydrogen with its own lattice oxygen. That pulls the reaction forward. The catch is that it has to burn hydrogen and leave the propylene alone, and it has to survive being reduced and reoxidized every cycle.
+
+Bismuth oxide (Bi₂O₃) is one of the most selective SHC oxides known, but it loses bismuth over redox cycles. Combining it with silica forms bismuth silicates that hold up much better. What nobody has worked out is **which silicate phase does the work**, and why.
+
+## What the experiments show so far
+
+Calcination temperature decides which phases form. The same 80 : 20 wt% Bi₂O₃ / SiO₂ mixture gives different phases at 600, 700 and 800 °C:
+
+| Calcined at | Phases (XRD) |
+|---|---|
+| 600 °C | Bi₂O₃, Bi₂SiO₅ |
+| 700 °C | Bi₂O₃, Bi₂SiO₅, Bi₄Si₃O₁₂, Bi₁₂SiO₂₀ |
+| 800 °C | Bi₄Si₃O₁₂, Bi₁₂SiO₂₀ |
+
+<Image src={xrd} alt="XRD patterns of Bi2O3/SiO2 calcined at 600, 700 and 800 °C, offset vertically. The 600 °C pattern has a peak near 12° and a strong peak near 29°; the 700 and 800 °C patterns share sharp peaks near 21, 27.5 and 33°." widths={[800, 1400]} sizes="(max-width: 720px) 100vw, 720px" />
+
+In the reactor (550 °C, propane / propylene / hydrogen / argon = 3 / 3 / 3 / 20 sccm), the calcined catalyst keeps its hydrogen conversion from one cycle to the next. A plain physical mix of Bi₂O₃ and silica doesn't:
+
+| Sample | Mean H₂ conversion, cycle 1 → 2 |
+|---|---|
+| Physical mix | 79% → 68% |
+| Calcined at 600 °C | 90% → 88% |
+
+Both samples send 95–100% of their lattice oxygen to hydrogen, so the silicates keep Bi₂O₃'s selectivity.
+
+<Image src={conversion} alt="H2 conversion against time over 30 minutes for two cycles each of the physical mix and the 600 °C catalyst. The 600 °C curves stay near 90% then drift to about 84%; the physical-mix curves drop much faster, the second cycle falling below 60%." widths={[800, 1400]} sizes="(max-width: 720px) 100vw, 720px" />
+
+The physical mix also leaves a yellow deposit downstream in the quartz tube. That's bismuth leaving the catalyst (likely as Bi₂O₃; EDX will confirm).
+
+<Image src={tube} alt="Quartz reactor tube inside an opened tube furnace, with a yellow deposit along the tube downstream of the catalyst bed." widths={[600, 1200]} sizes="(max-width: 720px) 100vw, 720px" />
+
+## What the computation shows so far
+
+The plan is to compute, for every surface oxygen on each phase, how easily it leaves (the oxygen vacancy formation energy) and how easily hydrogen and propylene split across each bismuth–oxygen pair. DFT is too slow to cover every site on four large silicate surfaces, so I use machine learning interatomic potentials (MLIPs), benchmarked against DFT first.
+
+The benchmark is done on Bi₂O₃(010), the parent phase, against the published DFT of Jacob et al. (*ACS Catal.*, 2024). I ran 10 MLIPs on UBC's Sockeye cluster:
+
+- **eSEN-30M-OAM was the best**, with a mean error of 0.11 eV, and it puts the three ways hydrogen can split in the same order as DFT.
+- **6 of 10 models kept DFT's order.** The four that didn't also reconstructed the slab in most of their relaxations.
+- **A good hydrogen number isn't enough.** CHGNet was second-best on hydrogen but couldn't tell hydrogen from propylene, so selectivity has to be checked on its own.
+
+Two caveats I'm carrying forward: the good models put the vacancy 0.1–0.4 eV too low, and the propylene comparison sits on a different Bi–O pair than the DFT one. Both get DFT spot checks on the silicates.
+
+## The hypotheses
+
+Si–O bonds are much stronger than Bi–O bonds, so oxygen bonded to silicon should be hard to remove.
+
+1. **Activity** follows the share of oxygen bonded only to bismuth: Bi₂O₃ > Bi₁₂SiO₂₀ > Bi₂SiO₅ > Bi₄Si₃O₁₂.
+2. **Selectivity:** Bi₂O₃ is selective because bismuth binds the hydride far more strongly than the propylene anion. Silicon next to bismuth should weaken that, so silicon-rich phases should burn more propylene.
+3. **Stability:** bismuth bound in silicates stays put, and free Bi₂O₃ is what leaves. The 800 °C catalyst has no free Bi₂O₃, so it should lose the least conversion per cycle.
+
+Each one comes with a result that would reject it, and the predicted phase order gets fixed before the reactor data comes in.
+
+## What's next
+
+- **January:** build the four silicate surfaces and check the best MLIPs against DFT on silicate oxygen. If they miss by more than 0.2 eV, fine-tune on DFT data.
+- **February:** compute vacancy and splitting energies on every site and fix the predicted phase order.
+- **March to April:** cycle the 600 / 700 / 800 °C catalysts and the physical mix 5+ times with repeat runs, with XRD, SEM-EDX and TPR / TPO, and test the prediction against them.
+
+What I'd most like to get to is single-phase samples, one per silicate, so the ranking can be tested directly rather than through mixtures.
