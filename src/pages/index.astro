@@ -2,8 +2,15 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import portrait from '../assets/sean.jpg';
+import acapella from '../assets/about-acapella.jpg';
+import kraft from '../assets/about-kraft-boulders.jpg';
 
-const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product management'];
+const life = [
+  { src: acapella, place: 'UBC Acapella', city: 'Vancouver', alt: 'UBC Acapella performing on stage, a soloist at the microphone in front of the group' },
+  { src: kraft, place: 'Kraft Boulders', city: 'Las Vegas', alt: 'Climbers carrying crash pads along a desert trail toward red sandstone at Kraft Boulders' },
+];
+
+const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product management', 'Entrepreneurship'];
 ---
 <Base>
   <section class="wrap hero">
@@ -23,13 +30,14 @@ const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product mana
     <div class="intro">
       <h1>Sean Song</h1>
       <p class="lede">
-        Studying chemical and computer engineering, I'm an undergraduate research lead at the Sustainable
-        Materials Lab at UBC. I'm building a platform that lets catalysis researchers test materials with
-        different machine learning interatomic potentials (MLIPs), computing Gibbs free energies to screen
-        catalysts and build microkinetic models. For my bachelor's thesis,
-        I'm researching selective hydrogen combustion on bismuth silicon oxide catalysts, combining MLIPs
-        with experimental methods.
-        I'm particularly interested in using AI for:
+        I study chemical and computer engineering at UBC and do research in two groups: the Sustainable
+        Materials Lab, where I lead a student team, and the UBC Catalysis Group. We're building <a href="/projects/freegibbs/">FreeGibbs Studio</a>, a free tool
+        that lets catalysis researchers screen catalysts and reaction pathways with machine learning potentials.
+      </p>
+      <p class="lede">
+        For my bachelor's thesis, I'm researching selective hydrogen combustion on bismuth silicate
+        catalysts, combining MLIPs with experimental methods.
+        I'm most interested in using AI for:
       </p>
       <ul class="summary">
         <li>Discovering new catalysts for more sustainable reaction pathways</li>
@@ -39,7 +47,19 @@ const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product mana
         <span class="tags-label">Interests</span>
         {interests.map((i) => <span class="tag" data-t={i}>{i}</span>)}
       </div>
+      <p class="note">I also TA entrepreneurship at UBC Sauder, teaching customer discovery and startup finance.</p>
     </div>
+  </section>
+
+  <p class="wrap outside">Outside of work, I sing, train Muay Thai, rock climb, play chess and travel whenever I can.</p>
+
+  <section class="wrap life" aria-label="Outside the lab">
+    {life.map((p) => (
+      <figure>
+        <Image src={p.src} alt={p.alt} widths={[480, 720, 1000]} sizes="(max-width: 720px) 100vw, 50vw" />
+        <figcaption>{p.place} <span class="dot">·</span> {p.city}</figcaption>
+      </figure>
+    ))}
   </section>
 
 </Base>
@@ -62,7 +82,17 @@ const interests = ['Catalysis', 'Deep learning', 'Sustainability', 'Product mana
   .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .tags-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 6px; }
   .tags .tag { font-size: 13px; padding: 3px 12px; }
+  .note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+  .outside { font-size: clamp(17px, 1.6vw, 19px); line-height: 1.5; color: var(--ink); margin: 0 auto 20px; }
+  .life { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-bottom: 80px; }
+  .life figure { margin: 0; }
+  .life img {
+    width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+    border-radius: var(--radius); border: 1px solid var(--hair);
+  }
+  .life .dot { color: var(--accent); font-weight: 700; margin: 0 2px; }
   @media (max-width: 720px) {
+    .life { grid-template-columns: 1fr; gap: 20px; padding-bottom: 56px; }
     .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 48px; }
     .portrait { display: flex; flex-direction: column; align-items: center; }
     .portrait img { width: 240px; }

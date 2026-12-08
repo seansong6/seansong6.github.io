@@ -64,4 +64,4 @@ sub, sup { line-height: 0; }
 .tag[data-t="Chemistry"], .tag[data-t="Catalysis"] { --c: var(--s2); }
 .tag[data-t="Sustainability"] { --c: var(--s4); }
 .tag[data-t="Process"] { --c: var(--s3); }
-.tag[data-t="Product"], .tag[data-t="Product management"] { --c: var(--crit); }
+.tag[data-t="Product"], .tag[data-t="Product management"], .tag[data-t="Entrepreneurship"] { --c: var(--crit); }
